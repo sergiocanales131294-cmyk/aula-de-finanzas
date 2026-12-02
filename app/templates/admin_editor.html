@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Editor visual · Aula de Finanzas{% endblock %}
+{% block body %}
+<style>
+.cms{max-width:1180px;margin:1.5rem auto;padding:0 1rem}
+.cms .topbar{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.cms .topbar h1{margin:0;font-size:1.5rem}
+.cms .topbar .sp{flex:1}
+.cms .muted{color:var(--mute)}
+.cms .layout{display:grid;grid-template-columns:1fr 380px;gap:1.4rem;align-items:start}
+@media(max-width:980px){.cms .layout{grid-template-columns:1fr}}
+.cms .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;margin:0 0 1rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cms .panel h2{margin:0 0 .3rem;font-size:1.15rem;display:flex;align-items:center;gap:.5rem}
+.cms .panel h2 .ico{width:26px;height:26px;border-radius:7px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:800}
+.cms label{display:block;font-weight:650;margin:.9rem 0 .35rem;font-size:.92rem}
+.cms input,.cms textarea{width:100%;padding:.7rem .8rem;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+.cms input:focus,.cms textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent);outline:0}
+.cms textarea{min-height:88px;resize:vertical}
+.cms .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:560px){.cms .grid2{grid-template-columns:1fr}}
+.cms .row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.cms .sticky{position:sticky;top:84px}
+@media(max-width:980px){.cms .sticky{position:static}}
+.cms .preview{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.cms .preview .ph{padding:.6rem .9rem;background:var(--panel);border-bottom:1px solid var(--line);font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:.4rem}
+.cms .preview .ph .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.cms .preview .body{padding:1.2rem}
+.cms .preview h2{font-size:1.5rem;line-height:1.15;margin:.2rem 0 .5rem}
+.cms .preview .lead{color:var(--mute);font-size:.98rem;margin:0 0 .8rem}
+.cms .preview .pvbtn{display:inline-block;background:var(--acc);color:var(--accink);padding:.5rem 1rem;border-radius:8px;font-weight:700;font-size:.9rem}
+.cms .preview hr{border:0;border-top:1px solid var(--line);margin:1rem 0}
+.cms .preview img{max-width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:.6rem}
+.cms .swatch{display:inline-flex;align-items:center;gap:.5rem}
+.cms .swatch input[type=text]{flex:1}
+.cms .swatch .chip{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);flex:0 0 auto}
+.cms .sec-card{border:1px solid var(--line);border-radius:11px;padding:.9rem;margin-bottom:.8rem;background:var(--bg)}
+.cms .sec-card .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.cms .sec-card .sec-head b{font-size:.92rem}
+.cms .sec-card .sec-actions{display:flex;gap:.3rem;flex-wrap:wrap}
+.cms .sec-card .sec-actions button{padding:.3rem .55rem;font-size:.8rem}
+.cms .notice{padding:.7rem 1rem;border-radius:9px;background:color-mix(in srgb,var(--ok) 12%,transparent);color:color-mix(in srgb,var(--ok) 70%,#000);margin:0 0 1rem;font-weight:600;font-size:.9rem}
+.cms .help{font-size:.82rem;color:var(--mute);margin-top:.4rem}
+.cms .filedrop{border:1.5px dashed var(--line);border-radius:10px;padding:1rem;text-align:center;background:var(--bg);cursor:pointer}
+.cms .filedrop:hover{border-color:var(--acc)}
+.cms .bar-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+</style>
+<div class="cms">
+<div class="topbar">
+<h1>Editor visual</h1>
+<span class="muted">Edita la landing y publícala cuando estés conforme.</span>
+<span class="sp"></span>
+<a class="btn ghost" href="/" target="_blank">Ver página publicada ↗</a>
+</div>
+{% if request.query_params.get('guardado') %}<div class="notice">✓ Borrador guardado. Todavía no está publicado.</div>{% endif %}
+{% if request.query_params.get('publicado') %}<div class="notice">✓ Cambios publicados para todos los visitantes.</div>{% endif %}
+{% if request.query_params.get('imagen') %}<div class="notice">✓ Imagen subida y añadida al borrador. Guarda el borrador para conservar los demás cambios.</div>{% endif %}
+
+<div class="layout">
+<div class="col-form">
+<form method="post" action="/admin/editor/guardar">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+
+<div class="panel">
+<h2><span class="ico">1</span>Portada (hero)</h2>
+<label>Título principal</label>
+<input name="hero_title" maxlength="180" required value="{{ draft.hero_title }}">
+<label>Descripción principal</label>
+<textarea name="hero_subtitle" maxlength="400" required>{{ draft.hero_subtitle }}</textarea>
+<div class="grid2">
+<div><label>Texto del botón principal</label><input name="hero_cta" maxlength="60" required value="{{ draft.hero_cta }}"></div>
+<div><label>Mensaje destacado (barra superior)</label><input name="announcement" maxlength="220" value="{{ draft.announcement }}"></div>
+</div>
+</div>
+
+<div class="panel">
+<h2><span class="ico">2</span>Presentación</h2>
+<div class="grid2">
+<div><label>Título de presentación</label><input name="about_title" maxlength="180" required value="{{ draft.about_title }}"></div>
+<div><label>Color de acento</label>
+<div class="swatch"><span class="chip" id="chip" style="background:{{ draft.theme_accent }}"></span><input name="theme_accent" id="theme_accent" value="{{ draft.theme_accent }}" placeholder="#c69b45"></div>
+</div>
+</div>
+<label>Texto de presentación</label>
+<textarea name="about_text" maxlength="700" required>{{ draft.about_text }}</textarea>
+<label>Imagen de portada (URL HTTPS o ruta /static/ o /media/)</label>
+<input name="image_url" id="image_url" value="{{ draft.image_url }}" placeholder="https://...">
+<input type="hidden" name="sections_json" id="sectionsJson" value="{{ draft.custom_sections|default([])|tojson|forceescape }}">
+<div class="bar-actions" style="margin-top:1rem"><button class="btn" type="submit">💾 Guardar borrador</button></div>
+</form>
+</div>
+
+<div class="panel">
+<h2><span class="ico">3</span>Imagen de portada</h2>
+<p class="muted">Sube una imagen (JPG, PNG o WEBP, máx. 5 MB). Se optimiza y guarda en el almacenamiento persistente.</p>
+<form method="post" action="/admin/editor/subir-imagen" enctype="multipart/form-data" style="margin-top:.7rem">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="filedrop"><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required style="display:none"> Haz clic para elegir un archivo…</label>
+<div class="bar-actions" style="margin-top:.7rem"><button class="btn ghost" type="submit">Subir y usar como portada</button></div>
+</form>
+</div>
+
+<div class="panel">
+<h2><span class="ico">4</span>Secciones adicionales</h2>
+<p class="muted">Hasta 8 bloques propios que aparecen en la landing tras la presentación.</p>
+<div id="sectionsBuilder"></div>
+<button class="btn ghost" type="button" id="addSection">+ Añadir sección</button>
+</div>
+</div>
+
+<div class="col-side">
+<div class="sticky">
+<div class="panel" style="margin-top:0">
+<div class="preview" id="cmsPreview" style="--preview-accent:{{ draft.theme_accent }}">
+<div class="ph"><span class="dot"></span> Vista previa del borrador</div>
+<div class="body">
+<h2 id="pvTitle">{{ draft.hero_title }}</h2>
+<p class="lead" id="pvSubtitle">{{ draft.hero_subtitle }}</p>
+<span class="pvbtn" id="pvCta">{{ draft.hero_cta }}</span>
+<img id="pvImage" src="{{ draft.image_url }}" alt="" style="display:{% if draft.image_url %}block{% else %}none{% endif %}">
+<hr>
+<h3 id="pvAboutTitle" style="margin:0 0 .3rem">{{ draft.about_title }}</h3>
+<p class="lead" id="pvAboutText">{{ draft.about_text }}</p>
+</div>
+</div>
+<form method="post" action="/admin/editor/publicar" style="margin-top:1rem" onsubmit="return confirm('¿Publicar estos cambios para todos los visitantes?')">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="btn" type="submit" style="width:100%">🚀 Publicar cambios</button>
+</form>
+</div>
+
+{% if can_manage_editors %}
+<div class="panel" id="editores">
+<h2><span class="ico">★</span>Editores</h2>
+<p class="muted">Los editores pueden modificar y publicar la landing. No administran pagos ni usuarios.</p>
+<form method="post" action="/admin/editores/agregar" class="grid2" style="margin-top:.7rem">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div><label>Correo de un usuario registrado</label><input name="email" type="email" required placeholder="editor@correo.com"></div>
+<div style="align-self:end"><button class="btn ghost" type="submit">Agregar</button></div>
+</form>
+{% for ed in editors %}
+<div style="display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line);align-items:center">
+<span style="font-size:.92rem">{{ ed.email }}</span>
+<form method="post" action="/admin/editores/quitar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="email" value="{{ ed.email }}"><button class="btn ghost" type="submit" style="padding:.3rem .6rem;font-size:.8rem">Quitar</button></form>
+</div>{% else %}<p class="muted" style="margin:.5rem 0 0">Sin editores adicionales.</p>{% endfor %}
+</div>
+{% endif %}
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+ const pairs={hero_title:'pvTitle',hero_subtitle:'pvSubtitle',hero_cta:'pvCta',about_title:'pvAboutTitle',about_text:'pvAboutText'};
+ Object.keys(pairs).forEach(function(name){const input=document.querySelector('[name="'+name+'"]'),out=document.getElementById(pairs[name]);if(input&&out)input.addEventListener('input',()=>out.textContent=input.value)});
+ const color=document.getElementById('theme_accent'),chip=document.getElementById('chip'),pv=document.getElementById('cmsPreview');
+ if(color){color.addEventListener('input',()=>{chip.style.background=color.value;pv.style.setProperty('--preview-accent',color.value)})}
+ const img=document.getElementById('image_url'),pvImg=document.getElementById('pvImage');if(img)img.addEventListener('input',()=>{pvImg.src=img.value;pvImg.style.display=img.value?'block':'none'});
+})();
+(function(){
+ const form=document.querySelector('form[action="/admin/editor/guardar"]');
+ const host=document.getElementById('sectionsBuilder'), hidden=document.getElementById('sectionsJson');
+ let sections=[];try{sections=JSON.parse(hidden.value||'[]')}catch(e){sections=[]}
+ function sync(){hidden.value=JSON.stringify(sections);}
+ function render(){host.innerHTML='';sections.forEach((sec,i)=>{
+  const card=document.createElement('div');card.className='sec-card';
+  const head=document.createElement('div');head.className='sec-head';
+  const heading=document.createElement('b');heading.textContent='Sección '+(i+1);head.appendChild(heading);
+  const actions=document.createElement('div');actions.className='sec-actions';
+  [['↑',()=>{if(i>0){[sections[i-1],sections[i]]=[sections[i],sections[i-1]];render()}}],['↓',()=>{if(i<sections.length-1){[sections[i+1],sections[i]]=[sections[i],sections[i+1]];render()}}],['✕',()=>{sections.splice(i,1);render()}]].forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent=label;b.onclick=fn;actions.appendChild(b)});
+  head.appendChild(actions);card.appendChild(head);
+  function field(label,key,tag){const l=document.createElement('label');l.textContent=label;l.style.margin='.5rem 0 .2rem';card.appendChild(l);const el=document.createElement(tag||'input');if(tag==='textarea')el.rows=2;el.value=sec[key]||'';el.addEventListener('input',()=>{sec[key]=el.value;sync()});card.appendChild(el)}
+  field('Título','title');field('Texto','text','textarea');field('Imagen URL (opcional)','image_url');field('Botón (texto)','button_text');field('Botón (enlace)','button_url');
+  host.appendChild(card);
+ });sync();}
+ document.getElementById('addSection').addEventListener('click',()=>{if(sections.length>=8)return alert('Máximo 8 secciones.');sections.push({title:'',text:'',image_url:'',button_text:'',button_url:''});render()});
+ if(form)form.addEventListener('submit',sync);render();
+})();
+</script>
+{% endblock %}
