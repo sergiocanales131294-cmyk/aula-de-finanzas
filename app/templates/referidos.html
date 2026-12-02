@@ -1,0 +1,134 @@
+{% extends "base.html" %}{% block title %}Programa de referidos{% endblock %}
+{% block body %}
+<h1>Programa de referidos</h1>
+<p class="note">Solo visible para quien completa el curso y obtiene su certificado final. Es un programa de un solo nivel: se paga por suscripciones reales, nunca por reclutar.</p>
+
+{% if not eligible %}
+<div class="card"><b>Se desbloquea al completar el curso</b>
+<div class="bar"><i style="width:{{ approved * 100 // total }}%"></i></div><span class="note">{{ approved }} de {{ total }} clases aprobadas</span>
+<p class="note" style="margin-top:.6rem">Aprueba las {{ total }} clases, genera tu <a href="/curso">certificado final</a> y se abrirá automáticamente este panel con tu código personal y una ventana gratuita de {{ ref_window_days }} días para empezar a referir.</p>
+<p><a class="btn" href="/curso">Continuar el curso</a></p></div>
+
+{% elif wstate == 'expired' and not alumni_active %}
+<div class="card"><b>Tu ventana gratuita de {{ ref_window_days }} días terminó.</b>
+<p>Para seguir usando el menú de referidos y las herramientas publicitarias, y además mantener el acceso a todas las clases del curso, activa la <b>renovación alumni</b> por {{ alumni_price }}. Con ella no vuelves a pagar los {{ price }}: solo pagas esta cuota mensual de mantenimiento.</p>
+{% if payments_ready %}<p style="margin-top:.8rem"><a class="btn" href="/suscribirse">Activar renovación alumni · {{ alumni_price }}</a></p>
+{% else %}<p class="note">La renovación alumni aún no está habilitada. Escríbenos{% if contact %} a <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}.</p>{% endif %}
+{% if dev %}<p class="note" style="margin-top:.6rem"><a href="/dev/alumni">[DEV] Activar alumni sin pagar</a></p>{% endif %}</div>
+
+{% else %}
+{# --- estado: ventana activa o alumni activo --- #}
+<div class="card" id="estado">
+{% if alumni_active %}
+<b>Estado: Alumni activo</b><span class="note"> · Renovación vigente hasta el {{ alumni_until[:10] }}</span>
+<p class="note" style="margin:0">Tienes acceso a todas las clases y al menú de referidos. Cada mes, al procesarse tu pago de {{ alumni_price }}, se extiende tu acceso 30 días más.</p>
+{% elif wstate == 'active' %}
+<b>Estado: ventana gratuita activa</b>
+<p class="note" style="margin:.3rem 0 0">Tienes {{ ref_window_days }} días desde que generaste tu certificado final para referir a alguien sin pagar. Al terminar, podrás activar la renovación alumni ({{ alumni_price }}/mes) para seguir usando este panel y conservar el acceso al curso.</p>
+{% endif %}
+</div>
+
+{# --- cronometro de 30 dias --- #}
+{% if wstate == 'active' %}
+<div class="card" style="text-align:center">
+<h2 style="margin:0 0 .4rem;font-size:1.3rem">Tiempo restante de tu ventana gratuita</h2>
+<div id="cron" data-deadline="{{ wdeadline }}" style="font:700 clamp(1.6rem,5vw,2.6rem)/1 Figtree,sans-serif;letter-spacing:.04em;color:var(--acc)">— : — : — : —</div>
+<p class="note" style="margin:.4rem 0 0">Días · Horas · Minutos · Segundos</p>
+</div>
+{% endif %}
+
+{# --- enlace y codigo --- #}
+{% if not code %}
+<div class="card"><b>Completaste el curso. Ya puedes activar tu código personal.</b>
+<form method="post" action="/referidos/activar" style="margin-top:.8rem"><button class="btn" type="submit">Obtener mi código de referido</button></form></div>
+{% else %}
+<div class="card"><b>Tu enlace de referido</b>
+<p style="margin:.5rem 0"><input id="lnk" readonly value="{{ link }}" style="width:100%;padding:.7rem;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit"></p>
+<div class="tool" style="margin:0">
+<button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('lnk').value);this.textContent='Copiado ✓'">Copiar enlace</button>
+<span class="sp"></span><span class="note">Código personal: <b style="color:var(--ink)">{{ code }}</b></span></div></div>
+
+{# --- resultados --- #}
+{% if stats %}
+<div class="card"><b>Tus resultados</b>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:.8rem">
+<div><div class="note">Registradas con tu enlace</div><div style="font-size:1.6rem;font-weight:700">{{ stats.reg }}</div></div>
+<div><div class="note">Suscripciones activas</div><div style="font-size:1.6rem;font-weight:700">{{ stats.act }}</div></div>
+<div><div class="note">Comisión pendiente</div><div style="font-size:1.6rem;font-weight:700">{{ '%.2f'|format(stats.pend / 100) }} USD</div></div>
+<div><div class="note">Comisión pagada</div><div style="font-size:1.6rem;font-weight:700">{{ '%.2f'|format(stats.paid / 100) }} USD</div></div></div></div>
+{% endif %}
+
+{# --- retiros --- #}
+<div class="card" id="retiros"><b>Retiros</b>
+<p style="margin:.4rem 0">Solicita el pago de tus comisiones cuando acumules un mínimo de <b>{{ ref_min }} USD</b> en saldo pendiente. El administrador procesa el pago contra el saldo verificado.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:.8rem 0">
+<div><div class="note">Saldo pendiente</div><div style="font-size:1.5rem;font-weight:700">{{ '%.2f'|format(stats.pend / 100) }} USD</div></div>
+<div><div class="note">En revisión</div><div style="font-size:1.5rem;font-weight:700;color:var(--acc)">{{ '%.2f'|format(stats.req / 100) }} USD</div></div>
+<div><div class="note">Ya pagado</div><div style="font-size:1.5rem;font-weight:700;color:var(--ok)">{{ '%.2f'|format(stats.paid / 100) }} USD</div></div>
+</div>
+{% if open_req %}
+<div class="notice" style="border-left-color:var(--acc)">
+<b>Solicitud de retiro en revisión.</b> Monto: <b>{{ '%.2f'|format(open_req.amount / 100) }} USD</b> · solicitada el {{ open_req.created_at[:10] }}.
+<p class="note" style="margin:.3rem 0 0">El administrador revisará y procesará el pago. Te avisaremos al correo.</p>
+</div>
+{% elif stats.pend >= ref_min * 100 %}
+<form method="post" action="/referidos/retirar" style="margin:.6rem 0" onsubmit="return confirm('¿Solicitar el retiro de {{ '%.2f'|format(stats.pend / 100) }} USD? El administrador procesará el pago.')">
+<button class="btn" type="submit">Solicitar retiro · {{ '%.2f'|format(stats.pend / 100) }} USD</button>
+</form>
+<p class="note">Al solicitar, tu saldo pendiente pasa a "en revisión" hasta que se procese el pago.</p>
+{% else %}
+<p class="note">Te faltan <b>{{ '%.2f'|format((ref_min * 100 - stats.pend) / 100) }} USD</b> para alcanzar el mínimo de retiro ({{ ref_min }} USD).</p>
+{% endif %}
+{% if last_req and last_req.status == 'procesado' and not open_req %}
+<div class="notice" style="border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--panel))">
+<b>Último retiro procesado:</b> {{ '%.2f'|format(last_req.amount / 100) }} USD el {{ last_req.processed_at[:10] }}.{% if last_req.method_note %} <span class="note">({{ last_req.method_note }})</span>{% endif %}
+</div>
+{% elif last_req and last_req.status == 'rechazado' and not open_req %}
+<div class="err" style="margin-top:.6rem">Tu última solicitud fue rechazada. El saldo volvió a "pendiente". Si tienes dudas, escríbenos{% if contact %} a <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}.</div>
+{% endif %}
+<ul class="ck"><li>Mínimo de retiro: <b>{{ ref_min }} USD</b>.</li><li>El método de pago lo confirma el administrador al procesar.</li><li>Solo se paga el saldo verificado, no el reembolsado ni el contracargado.</li></ul></div>
+
+{# --- herramientas --- #}
+<div class="card"><b>Herramientas publicitarias oficiales</b>
+<p style="margin:.4rem 0 .8rem">Imágenes listas para redes sociales. Cada descarga incluye <b>tu código único de estudiante verificado</b> y tu enlace, incrustados automáticamente en la imagen.</p>
+<a class="btn" href="/referidos/herramientas">Ver herramientas y descargar imágenes</a></div>
+{% endif %}
+{% endif %}
+
+{# --- reglas y penalizaciones (visibles siempre que se desbloquea el panel) --- #}
+{% if eligible %}
+<div class="card"><b>Cómo funciona</b>
+<ul class="ck">
+<li>Recibes <b>{{ ref_text }}</b> {{ ref_when }}.</li>
+<li>El sistema identifica a tu referido porque registró tu código <b>{{ code or 'AUFN_XXXXX' }}</b>; el código es único por estudiante.</li>
+<li>La comisión se calcula sobre el pago real y se revierte si el pago se reembolsa o se contracarga.</li>
+<li>Solo se paga por suscripciones reales. No pagamos por reclutar ni exigimos comprar nada para participar.</li>
+<li>Lo que ganes depende de a cuántas personas ayudes a conocer el curso: no es un empleo ni un ingreso garantizado.</li>
+</ul></div>
+
+<div class="card"><b>Reglas</b>
+<ul class="ck">
+<li>Indica siempre que es un enlace de referido y no prometas ingresos ni resultados.</li>
+<li>Usa las imágenes oficiales tal cual: no las modifiques ni les cambies el código.</li>
+<li>Respeta las normas de cada red social y las leyes de publicidad de tu país.</li>
+<li>Solo puedes compartir tu propio enlace, no el de otros estudiantes.</li>
+</ul></div>
+
+<div class="card"><b>Penalizaciones</b>
+<ul class="ck no">
+<li>Spam, publicidad engañosa o suplantar a la plataforma: <b>suspensión del programa y del código</b>.</li>
+<li>Auto-referidos o referidos falsos: <b>se anulan las comisiones</b> y puede suspenderse la cuenta.</li>
+<li>Reembolsos o contracargos del referido: <b>la comisión se revierte</b> automáticamente.</li>
+<li>Ventana gratuita vencida sin renovación alumni: <b>se bloquea el menú de referidos y el acceso al curso</b> hasta reactivar.</li>
+<li>Infracción grave o fraude: <b>suspensión total de la cuenta</b> sin derecho a reembolso.</li>
+</ul></div>
+{% endif %}
+
+<script>
+(function(){var el=document.getElementById("cron");if(!el)return;var dl=new Date(el.dataset.deadline).getTime();
+function tick(){var diff=dl-Date.now();if(diff<=0){el.textContent="VENCIDO";el.style.color="var(--bad)";return}
+var d=Math.floor(diff/86400000),h=Math.floor(diff%86400000/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+el.textContent=String(d).padStart(2,"0")+" : "+String(h).padStart(2,"0")+" : "+String(m).padStart(2,"0")+" : "+String(s).padStart(2,"0");}
+tick();setInterval(tick,1000);})();
+</script>
+{% endblock %}
