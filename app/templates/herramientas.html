@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Herramientas de referidos{% endblock %}
+{% block body %}
+<h1>Herramientas publicitarias oficiales</h1>
+<p class="note">Imágenes listas para publicar en redes sociales. Cada una se genera con <b>tu código de estudiante verificado</b> y tu enlace incrustados automáticamente. Descarga la que quieras y súbela tal cual: el sistema identifica a tus referidos por el código de la imagen.</p>
+
+<div class="card" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+<div><div class="note">Tu código</div><div style="font:700 1.4rem Figtree,sans-serif;color:var(--acc)">{{ code }}</div></div>
+<div><div class="note">Tu enlace</div><div style="font-weight:600">{{ link }}</div></div>
+<div style="margin-left:auto"><a class="btn ghost" href="/referidos">← Volver a referidos</a></div>
+</div>
+
+{% if images %}
+<div class="gallery">
+{% for name in images %}
+<div class="card adcard">
+<img src="/referidos/imagen/{{ name }}.png" alt="Anuncio {{ name }}" loading="lazy">
+<div class="admeta">
+<span class="note">Anuncio {{ loop.index }}</span>
+<a class="btn" href="/referidos/imagen/{{ name }}.png" download="aula-finanzas-{{ code }}-{{ name }}.png">Descargar PNG</a>
+</div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="card"><p class="note">Aún no hay imágenes publicitarias disponibles. Vuelve pronto.</p></div>
+{% endif %}
+
+<div class="card"><b>Recomendaciones de uso</b>
+<ul class="ck">
+<li>Publica en Instagram, Facebook, WhatsApp, TikTok o X: la imagen ya trae tu código y enlace.</li>
+<li>No recortes el banner inferior: ahí va tu código de estudiante verificado.</li>
+<li>Acompaña la imagen con un mensaje honesto: explica por qué te sirvió el curso, sin prometer ganancias.</li>
+<li>No modifiques el código ni uses el de otra persona: las comisiones se asignan al código que aparece.</li>
+</ul></div>
+
+<style>
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.adcard{padding:.8rem}
+.adcard img{width:100%;height:auto;border-radius:8px;display:block;background:var(--line)}
+.admeta{display:flex;align-items:center;justify-content:space-between;margin-top:.7rem;gap:.5rem}
+.admeta .note{text-transform:uppercase;letter-spacing:.05em;font-size:.78rem}
+</style>
+{% endblock %}

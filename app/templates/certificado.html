@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Certificado{% endblock %}{% block body %}
+<div class="cert"><p class="note">Certificado de finalización</p><p>Se certifica que</p><h2>{{ cert.name }}</h2>
+<p>completó y aprobó: <b>{{ title }}</b></p><p class="note">Emitido el {{ cert.issued[:10] }} · Código {{ cert.code }}<br>Verificación: {{ verify }}</p>
+<p class="note">Este documento acredita la finalización de un curso educativo. No es un título oficial ni una credencial profesional.</p></div>
+<p class="noprint"><button class="btn" onclick="print()">Imprimir o guardar PDF</button></p>{% endblock %}

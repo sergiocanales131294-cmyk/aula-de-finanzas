@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Aula de Finanzas{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
+<style>
+html{scroll-behavior:smooth}[id]{scroll-margin-top:76px}
+nav.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:1rem;padding:.7rem max(1.25rem,calc((100vw - 1160px)/2));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--ink);text-decoration:none;font-size:1.02rem}
+nav.top .logo{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--acc);color:var(--accink);font-weight:800;font-size:.8rem}
+nav.top .links{display:flex;gap:1.3rem;margin-left:1.6rem}nav.top .links a{color:var(--mute);text-decoration:none;font-size:.93rem;font-weight:600}nav.top .links a:hover{color:var(--ink)}
+nav.top .sp{flex:1}nav.top .who{color:var(--mute);font-size:.88rem}
+@media(max-width:980px){nav.top .links{display:none}}
+</style></head><body>
+<nav class="top"><a class="brand" href="/"><span class="logo">AF</span>Aula de Finanzas</a>
+<span class="links"><a href="/#nosotros">Quiénes somos</a><a href="/muestra">Clase de muestra</a><a href="/#curso">El curso</a><a href="/#temario">Temario</a><a href="/#referidos">Referidos</a><a href="/#precio">Precio</a><a href="/#preguntas">Preguntas</a></span><span class="sp"></span>
+{% if user %}<a href="/curso">Mi curso</a>{% if refok %}<a href="/referidos/herramientas">Herramientas</a>{% endif %}<a href="/referidos">Referidos</a>{% if adm %}<a href="/admin/panel" style="color:var(--acc);font-weight:700">Panel admin</a>{% endif %}{% if editorok %}<a href="/admin/editor">Editor visual</a>{% endif %}<span class="who">{{ user.name }}</span><form method="post" action="/salir" style="display:inline;margin:0"><button type="submit" class="linklike" style="border:0;background:none;color:var(--ink);font:inherit;cursor:pointer">Salir</button></form>
+{% else %}<a href="/login" style="color:var(--ink);font-weight:600;text-decoration:none">Iniciar sesión</a><a class="btn" href="/registro">Adquirir el curso</a>{% endif %}</nav>
+<div class="{% block wrapcls %}wrap{% endblock %}">{% block body %}{% endblock %}</div>
+{% block footer %}<footer class="note"><a href="/terminos">Términos</a> · <a href="/privacidad">Privacidad</a><br>
+Contenido educativo. No constituye asesoría legal, fiscal, contable ni de inversión. Consulta a un profesional de tu país.</footer>{% endblock %}
+</body></html>

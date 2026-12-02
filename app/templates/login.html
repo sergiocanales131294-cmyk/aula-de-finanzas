@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Iniciar sesión{% endblock %}{% block body %}
+<h1>Iniciar sesión</h1>{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<form class="f" method="post" action="/login">
+<label for="email">Correo electrónico</label><input id="email" name="email" type="email" required autocomplete="email">
+<label for="password">Contraseña</label><input id="password" name="password" type="password" required autocomplete="current-password">
+<p><button class="btn" type="submit">Entrar</button></p></form>
+<p class="note">¿No tienes cuenta? <a href="/registro">Regístrate</a></p>{% endblock %}

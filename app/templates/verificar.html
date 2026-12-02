@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Verificar certificado{% endblock %}{% block body %}
+<h1>Verificación de certificado</h1>
+{% if cert %}<div class="card"><b>Válido.</b> Emitido a {{ cert.name }} el {{ cert.issued[:10] }} (alcance: {{ cert.scope }}).</div>
+{% else %}<div class="err">No existe un certificado con ese código.</div>{% endif %}{% endblock %}

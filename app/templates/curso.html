@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Mi curso{% endblock %}{% block body %}
+<h1>Mi curso</h1>
+{% if admin %}<div class="card"><b>Modo revisión (administrador).</b> Todas las clases con contenido están abiertas para que las revises sin aprobar los exámenes. Los alumnos normales siguen el orden con 80%.</div>{% endif %}
+{% if has_final_cert %}<div class="card"><b>¡Felicitaciones! Aprobaste el curso con éxito.</b> Tu certificado final está emitido y tu panel de referidos está abierto con tu código personal y una ventana gratuita de {{ ref_window_days }} días para referir.
+<a class="btn" href="/certificado/final">Ver mi certificado</a> <a class="btn ghost" href="/referidos">Ir a referidos</a></div>
+{% elif all_done %}<div class="card"><b>Completaste las {{ total if total is defined else n * modules|length }} clases.</b> Genera tu certificado final para recibir tu diploma y desbloquear automáticamente el programa de referidos.
+<a class="btn" href="/certificado/final">Obtener mi certificado final</a></div>{% endif %}
+{% if dev %}<div class="card"><p class="note">[DEV] <a href="/dev/completar">Marcar curso como completado</a> · <a href="/dev/alumni">Activar alumni</a></p></div>{% endif %}
+{% for m in mods %}<div class="card {{ '' if m.open else 'mod locked' }}">
+<div class="mod"><div class="n">{{ m.n }}</div><div style="flex:1"><b>{{ m.title }}</b><br><span class="note">{{ m.summary }}</span>
+<div class="bar"><i style="width:{{ m.count * 100 // n }}%"></i></div><span class="note">{{ m.count }} de {{ n }} clases aprobadas</span></div>
+{% if not m.open %}<div class="lk">🔒 Aprueba el módulo {{ m.n - 1 }}</div>{% endif %}</div>
+{% if m.open %}<div class="ls" style="margin-top:.6rem">
+{% for x in m.lessons %}{% if x.state in ('open','done') %}<a href="/leccion/{{ m.n }}/{{ x.i }}"><span style="padding:0">{{ x.i }}. {{ x.title }}</span><span style="padding:0">{{ '✓ Aprobada' if x.state=='done' else 'Abrir' }}</span></a>
+{% else %}<span>{{ x.i }}. {{ x.title }}<span style="padding:0">{{ '🔒' if x.state=='locked' else 'Próximamente' }}</span></span>{% endif %}{% endfor %}</div>
+{% if m.done %}<p><a class="btn ghost" href="/certificado/{{ m.n }}">Certificado del módulo</a></p>{% endif %}{% endif %}
+</div>{% endfor %}{% endblock %}
