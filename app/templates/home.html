@@ -1,0 +1,257 @@
+{% extends "base.html" %}{% block title %}Aula de Finanzas · Curso de finanzas por niveles{% endblock %}
+{% block wrapcls %}{% endblock %}
+{% block body %}
+{% macro ico(n) %}{% set P = {
+ "check":"<path d='M5 12l5 5 9-10'/>",
+ "target":"<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1'/>",
+ "layers":"<path d='M12 3l9 5-9 5-9-5z'/><path d='M3 13l9 5 9-5'/>",
+ "shield":"<path d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/>",
+ "chart":"<path d='M4 20V4M4 20h16'/><path d='M8 16v-5M13 16V8M18 16v-9'/>",
+ "book":"<path d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z'/><path d='M4 21V5'/>",
+ "award":"<circle cx='12' cy='9' r='6'/><path d='M8.5 14L7 22l5-3 5 3-1.5-8'/>",
+ "users":"<circle cx='9' cy='8' r='3.5'/><path d='M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1'/><path d='M17 4.5a3.5 3.5 0 0 1 0 7M21.5 20v-1a5 5 0 0 0-3-4.6'/>",
+ "clock":"<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>",
+ "lock":"<rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/>",
+ "play":"<path d='M7 4l13 8-13 8z'/>",
+ "wallet":"<path d='M3 7h18v12H3z'/><path d='M3 7l2-3h14l2 3M16 13h2'/>
+} %}<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ P[n]|safe }}</svg>{% endmacro %}
+{% set cta = '/curso' if user else '/registro' %}{% set cta_label = 'Ir a mi curso' if user else site.hero_cta %}
+{% set total = modules|length * n %}{% set hours = (total * 15 / 60)|round|int %}
+<style>
+:root{--acc:{{ site.theme_accent }}}
+.lp .c{max-width:1160px;margin:0 auto;padding:0 1.25rem}
+.lp h1,.lp h2,.lp .serif{font-family:Fraunces,Georgia,"Times New Roman",serif;letter-spacing:-.01em;font-weight:600}
+.lp .s{padding:4.5rem 0}.lp .alt{background:var(--panel);border-block:1px solid var(--line)}
+.lp .tag{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--acc);margin-bottom:.8rem}
+.lp h2{font-size:clamp(1.7rem,3.2vw,2.35rem);line-height:1.15;margin:0 0 .8rem}
+.lp .lede{color:var(--mute);font-size:1.08rem;max-width:680px;margin:0 0 2.2rem;line-height:1.6}
+.lp .ico{width:24px;height:24px}
+.lp .ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:11px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.lp .btn.lg{padding:.9rem 1.6rem;font-size:1.02rem;border-radius:10px}
+.lp .lph{padding:4rem 0 3rem;background:radial-gradient(900px 380px at 85% -5%,color-mix(in srgb,var(--acc) 16%,transparent),transparent)}
+.lp .lph .g{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center}
+.lp .pill{display:inline-flex;gap:.5rem;align-items:center;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.3rem .85rem;font-size:.82rem;color:var(--mute);margin-bottom:1.2rem}
+.lp .pill b{color:var(--acc)}
+.lp .lph h1{font-size:clamp(2.2rem,5vw,3.45rem);line-height:1.07;margin:0 0 1.1rem}
+.lp .lph .lead{font-size:1.15rem;color:var(--mute);max-width:560px;line-height:1.6;margin:0}
+.lp .ctas{display:flex;gap:.8rem;flex-wrap:wrap;margin:1.8rem 0 1.2rem}
+.lp .checks{display:flex;gap:.4rem 1.3rem;flex-wrap:wrap;list-style:none;padding:0;margin:0;color:var(--mute);font-size:.9rem}
+.lp .checks li{display:flex;gap:.4rem;align-items:center}.lp .checks .ico{width:16px;height:16px;color:var(--ok)}
+.lp .mock{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 60px -30px rgba(0,0,0,.4);overflow:hidden}
+.lp .mbar{display:flex;gap:.4rem;align-items:center;padding:.65rem .9rem;border-bottom:1px solid var(--line);font-size:.78rem;color:var(--mute)}
+.lp .mbar i{width:10px;height:10px;border-radius:50%;background:var(--line)}.lp .mbar span{margin-left:.6rem}
+.lp .mbody{padding:1rem}.lp .mstage{display:grid;grid-template-columns:92px 1fr;gap:.8rem;align-items:end}
+.lp .mav svg{width:100%;display:block}
+.lp .mboard{background:var(--board);border:5px solid #8a6a43;border-radius:8px;padding:.9rem;color:var(--chalk);text-align:center}
+.lp .mboard b{display:block;font:700 1.5rem Fraunces,Georgia,serif;color:var(--chalk2);margin-bottom:.6rem}
+.lp .mbars{display:flex;height:34px;border-radius:5px;overflow:hidden;border:1.5px solid var(--chalk);font-size:.72rem;font-weight:700;color:#10201b}
+.lp .mbars div{display:flex;align-items:center;justify-content:center}
+.lp .mcap{border-left:4px solid var(--acc);background:var(--bg);border-radius:8px;padding:.7rem .9rem;margin:.8rem 0 .6rem;font-size:.93rem}
+.lp .mprog{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.lp .mprog i{display:block;height:100%;width:42%;background:var(--acc)}
+.lp .mq{margin-top:.8rem;border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;font-size:.88rem}.lp .mq small{color:var(--mute);display:block;margin-bottom:.2rem}.lp .mq label{display:block;padding:.15rem 0;color:var(--mute)}
+.lp .mchip{position:absolute;right:14px;top:50px;background:var(--ok);color:#fff;font-size:.78rem;font-weight:700;padding:.3rem .7rem;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.lp .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;margin-top:3rem}
+.lp .stats div{padding:1.2rem 1.4rem;border-right:1px solid var(--line)}.lp .stats div:last-child{border:0}
+.lp .stats b{display:block;font:600 1.9rem Fraunces,Georgia,serif}.lp .stats span{color:var(--mute);font-size:.88rem}
+.lp .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}.lp .g2{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.lp .k{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem}.lp .alt .k{background:var(--bg)}
+.lp .k h3{margin:.9rem 0 .4rem;font-size:1.08rem}.lp .k p{margin:0;color:var(--mute);font-size:.96rem;line-height:1.55}
+.lp .about{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:start}
+.lp .about p{color:var(--mute);line-height:1.7;margin:0 0 1rem;font-size:1.03rem}
+.lp .pr{display:flex;gap:.9rem;padding:1rem 0;border-bottom:1px solid var(--line)}.lp .pr:last-child{border:0}.lp .pr b{display:block;margin-bottom:.15rem}.lp .pr span{color:var(--mute);font-size:.93rem;line-height:1.5}
+.lp .et .num{font:600 2.2rem Fraunces,Georgia,serif;color:var(--acc);line-height:1}
+.lp .del{display:flex;gap:1rem;align-items:center;padding:.9rem 1.1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.lp .del .m{flex:none;width:36px;height:36px;border-radius:9px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc);font-weight:700;display:grid;place-items:center}
+.lp .del small{display:block;color:var(--mute)}
+.lp .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;counter-reset:st}
+.lp .steps .k{position:relative;padding-top:3.1rem}.lp .steps .k::before{counter-increment:st;content:counter(st);position:absolute;top:1.1rem;left:1.4rem;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--acc);color:var(--accink);font-weight:700;display:grid;place-items:center;font-size:.85rem}
+.lp .mod2{border:1px solid var(--line);background:var(--panel);border-radius:12px;margin-bottom:.6rem}
+.lp .mod2 summary{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;cursor:pointer;list-style:none}.lp .mod2 summary::-webkit-details-marker{display:none}
+.lp .mod2 .n{font:600 1.3rem Fraunces,Georgia,serif;color:var(--acc);min-width:2rem}.lp .mod2 .t{flex:1}.lp .mod2 .t b{display:block}.lp .mod2 .t span{color:var(--mute);font-size:.9rem}
+.lp .mod2 .m{color:var(--mute);font-size:.85rem;display:flex;gap:.4rem;align-items:center;white-space:nowrap}.lp .mod2 .m .ico{width:15px;height:15px}
+.lp .mod2 ol{margin:0;padding:0 1.2rem 1.1rem 4.2rem;color:var(--mute);columns:2;column-gap:2rem}.lp .mod2 li{padding:.15rem 0}
+.lp .mod2[open] summary{border-bottom:1px solid var(--line);margin-bottom:.8rem}
+.lp .try{display:flex;justify-content:space-between;align-items:center;gap:1.5rem;flex-wrap:wrap;border:1px dashed var(--acc);border-radius:14px;padding:1.4rem 1.6rem;margin-top:1.6rem;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.lp .ref{background:var(--board);color:var(--chalk);border-radius:20px;padding:2.6rem;display:grid;grid-template-columns:1.05fr .95fr;gap:2.4rem}
+.lp .ref h2{color:#fff}.lp .ref p{color:#d6dccf;line-height:1.6}.lp .ref .tag{color:var(--chalk2)}
+.lp .ref ol{list-style:none;counter-reset:r;padding:0;margin:0}.lp .ref li{counter-increment:r;display:flex;gap:.9rem;padding:.75rem 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.lp .ref li::before{content:counter(r);flex:none;width:28px;height:28px;border-radius:50%;background:var(--chalk2);color:#10201b;font-weight:700;display:grid;place-items:center;font-size:.85rem}
+.lp .ref small{display:block;color:#b9c2b2;margin-top:1rem;line-height:1.5}
+.lp .ck{list-style:none;padding:0;margin:.5rem 0 0}.lp .ck li{padding:.3rem 0 .3rem 1.7rem;position:relative}.lp .ck li::before{content:"✓";position:absolute;left:0;color:var(--ok);font-weight:700}.lp .ck.no li::before{content:"✕";color:var(--bad)}
+.lp .price2{max-width:520px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:2.2rem;text-align:center;box-shadow:0 30px 60px -35px rgba(0,0,0,.4)}
+.lp .price2 .amt{font:600 3rem Fraunces,Georgia,serif;line-height:1}.lp .price2 ul{list-style:none;padding:0;margin:1.4rem 0;text-align:left}
+.lp .price2 li{display:flex;gap:.6rem;padding:.35rem 0}.lp .price2 li .ico{width:18px;height:18px;color:var(--ok);flex:none;margin-top:.2rem}
+.lp .faq2{display:grid;grid-template-columns:.8fr 1.2fr;gap:3rem}
+.lp .faq2 details{border-bottom:1px solid var(--line);padding:1rem 0}.lp .faq2 summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.lp .faq2 summary::after{content:"+";color:var(--acc);font-size:1.3rem;line-height:1}.lp .faq2 details[open] summary::after{content:"−"}.lp .faq2 summary::-webkit-details-marker{display:none}
+.lp .faq2 p{color:var(--mute);margin:.7rem 0 0;line-height:1.6}
+.lp .cta{background:var(--acc);color:var(--accink);text-align:center;padding:3.6rem 1.25rem}.lp .cta h2{color:var(--accink);margin-bottom:.6rem}.lp .cta p{margin:0 auto 1.6rem;max-width:560px;opacity:.9}
+.lp .btn.inv{background:var(--accink);color:var(--acc)}.lp .btn.line{background:transparent;color:var(--accink);border:1.5px solid var(--accink)}
+.lp.ft{padding:3rem 0 2rem;border-top:1px solid var(--line)}.lp.ft .g{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2rem}
+.lp.ft h4{margin:0 0 .7rem;font-size:.9rem}.lp.ft a{display:block;color:var(--mute);text-decoration:none;padding:.2rem 0;font-size:.92rem}.lp.ft a:hover{color:var(--acc)}
+.lp.ft .legal{margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--mute);font-size:.82rem;line-height:1.55}
+@media(max-width:900px){.lp .lph .g,.lp .about,.lp .ref,.lp .faq2{grid-template-columns:1fr;gap:1.6rem}.lp .g3{grid-template-columns:1fr 1fr}.lp .steps{grid-template-columns:1fr 1fr}.lp .ref{padding:1.6rem}.lp.ft .g{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.lp .g3,.lp .g2,.lp .steps{grid-template-columns:1fr}.lp .stats{grid-template-columns:1fr 1fr}.lp .stats div:nth-child(2){border-right:0}.lp .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}.lp .mod2 ol{columns:1;padding-left:2.2rem}.lp .mod2 .m{display:none}.lp .s{padding:3rem 0}}
+</style>
+<div class="lp">
+
+<header class="lph"><div class="c">
+<div class="g">
+<div>
+<span class="pill"><b>Nuevo</b> {{ site.announcement }}</span>
+<h1>{{ site.hero_title }}</h1>
+<p class="lead">{{ site.hero_subtitle }}</p>{% if site.image_url %}<img src="{{ site.image_url }}" alt="Imagen de presentación de Aula de Finanzas" loading="lazy" style="display:block;max-width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-top:1rem">{% endif %}
+<div class="ctas"><a class="btn lg" href="{{ cta }}">{{ cta_label }} · {{ price }}</a>{% if preview %}<a class="btn ghost lg" href="/muestra">Ver clase de muestra gratis</a>{% endif %}</div>
+<ul class="checks"><li>{{ ico('check') }}Cancelas cuando quieras</li><li>{{ ico('check') }}Sin promesas de ganancias</li><li>{{ ico('check') }}Válido desde cualquier país</li></ul>
+</div>
+<div class="mock" aria-hidden="true">
+<div class="mbar"><i></i><i></i><i></i><span>Módulo 1 · Clase 3 · Presupuesto 50/30/20</span></div>
+<span class="mchip">✓ Aprobado 83%</span>
+<div class="mbody">
+<div class="mstage"><div class="avatar mav">{% include "_avatar.html" %}</div>
+<div class="mboard"><b>50 / 30 / 20</b><div class="mbars"><div style="width:50%;background:#f2c14e">Necesidades</div><div style="width:30%;background:#8fd0b6">Deseos</div><div style="width:20%;background:#f4f1e6">Ahorro</div></div></div></div>
+<div class="mcap">Págate a ti primero: aparta el ahorro apenas cobras.</div>
+<div class="mprog"><i></i></div>
+<div class="mq"><small>EXAMEN DE LA CLASE</small>¿Qué significa pagarte a ti primero?<label>○ Apartar el ahorro apenas cobras</label><label>○ Ahorrar lo que sobre a fin de mes</label></div>
+</div></div>
+</div>
+<div class="stats"><div><b>{{ modules|length }}</b><span>módulos por niveles</span></div><div><b>{{ total }}</b><span>clases con pizarra</span></div><div><b>≈{{ hours }} h</b><span>de contenido guiado</span></div><div><b>80%</b><span>para desbloquear la siguiente</span></div></div>
+</div></header>
+
+<section class="s" id="nosotros"><div class="c">
+<div class="about">
+<div>
+<span class="tag">Quiénes somos</span>
+<h2>{{ site.about_title }}</h2>
+<p>{{ site.about_text }}</p>
+<p>Por eso diseñamos un recorrido por niveles, donde cada tema se apoya en el anterior y se comprueba antes de seguir. Las clases las imparte un instructor virtual, con voz y pizarra, y cada módulo termina en un entregable que puedes aplicar a tu propia situación.</p>
+<p>Somos claros sobre lo que ofrecemos: educación, no asesoría. Y sobre lo que no: no prometemos resultados económicos.</p>
+</div>
+<div>
+<div class="pr"><span class="ib">{{ ico('target') }}</span><div><b>Claridad</b><span>Ejemplos concretos y lenguaje simple, sin jerga innecesaria.</span></div></div>
+<div class="pr"><span class="ib">{{ ico('wallet') }}</span><div><b>Práctica</b><span>Cada módulo cierra con un entregable aplicable a tu caso.</span></div></div>
+<div class="pr"><span class="ib">{{ ico('shield') }}</span><div><b>Legalidad y transparencia</b><span>Planificación lícita, sin atajos ni promesas milagro.</span></div></div>
+<div class="pr"><span class="ib">{{ ico('layers') }}</span><div><b>Dominio</b><span>Un examen por clase: avanzas con bases sólidas.</span></div></div>
+</div>
+</div></div></section>
+
+{% for section in site.custom_sections|default([]) %}
+<section class="s alt"><div class="c"><div class="about">
+  <div><span class="tag">Contenido destacado</span><h2>{{ section.title }}</h2><p>{{ section.text }}</p>
+    {% if section.button_text and section.button_url %}<a class="btn" href="{{ section.button_url }}">{{ section.button_text }}</a>{% endif %}
+  </div>
+  {% if section.image_url %}<img src="{{ section.image_url }}" alt="{{ section.title }}" loading="lazy" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px">{% endif %}
+</div></div></section>
+{% endfor %}
+
+<section class="s alt" id="curso"><div class="c">
+<span class="tag">El curso</span>
+<h2>De qué trata: tres etapas, una sola ruta</h2>
+<p class="lede">No es una colección de videos. Es un recorrido ordenado que te lleva desde ordenar tu dinero hasta entender cómo estructurar y proteger lo que construyes, siempre dentro de la ley.</p>
+<div class="g3 et">
+<div class="k"><span class="num">01</span><h3>Tus bases</h3><p>Módulos 1 a 3. Presupuesto, deudas, fondo de emergencia, interés compuesto, comercio P2P y rotación de capital, inversión y gestión del riesgo.</p></div>
+<div class="k"><span class="num">02</span><h3>Tus ingresos</h3><p>Módulos 4 y 5. Cómo crear productos digitales que resuelven un problema real y cómo operar un negocio en línea.</p></div>
+<div class="k"><span class="num">03</span><h3>Tu estructura</h3><p>Módulos 6 a 10. Estructuras legales, impuestos, holdings, operación local y planificación patrimonial y sucesoria.</p></div>
+</div></div></section>
+
+<section class="s" id="beneficios"><div class="c">
+<span class="tag">Beneficios</span>
+<h2>Lo que obtienes al completar el curso</h2>
+<p class="lede">Resultados de aprendizaje concretos, no promesas de dinero.</p>
+<div class="g3">
+<div class="k"><span class="ib">{{ ico('target') }}</span><h3>Claridad sobre tu dinero</h3><p>Dejas de adivinar: sabes cuánto entra, cuánto sale y qué hacer con la diferencia.</p></div>
+<div class="k"><span class="ib">{{ ico('layers') }}</span><h3>Un orden de estudio</h3><p>Sin saltos ni lagunas: cada módulo se desbloquea al aprobar el anterior.</p></div>
+<div class="k"><span class="ib">{{ ico('chart') }}</span><h3>Aprendizaje comprobado</h3><p>Examen por clase con 80% para avanzar y reintentos ilimitados con preguntas nuevas.</p></div>
+<div class="k"><span class="ib">{{ ico('wallet') }}</span><h3>Herramientas aplicables</h3><p>Presupuesto, plan de deudas, política de inversión, plan operativo y más.</p></div>
+<div class="k"><span class="ib">{{ ico('shield') }}</span><h3>Visión legal responsable</h3><p>Entiendes qué son las estructuras y qué preguntar a un profesional de tu país.</p></div>
+<div class="k"><span class="ib">{{ ico('award') }}</span><h3>Reconocimiento verificable</h3><p>Certificado de finalización por módulo y final, con código de verificación.</p></div>
+</div></div></section>
+
+<section class="s alt" id="practica"><div class="c">
+<span class="tag">Aplicación real</span>
+<h2>Cada módulo termina con algo que puedes usar</h2>
+<p class="lede">La última clase de cada módulo es integradora: reúnes lo aprendido en un entregable propio, aplicado a tu situación.</p>
+<div class="g2">
+{% for m in modules %}<div class="del"><span class="m">{{ m.n }}</span><div><b>{{ m.lessons[-1]|replace(' (integrador)','') }}</b><small>{{ m.title }}</small></div></div>{% endfor %}
+</div></div></section>
+
+<section class="s" id="como"><div class="c">
+<span class="tag">Método</span>
+<h2>Cómo funciona cada clase</h2>
+<p class="lede">Aprendizaje por dominio: no pasas al siguiente tema con dudas del anterior.</p>
+<div class="steps">
+<div class="k"><h3>Ves la clase</h3><p>Unos 15 minutos con instructor virtual, voz y pizarra. Puedes pausar, retroceder y repetir frases.</p></div>
+<div class="k"><h3>Respondes el examen</h3><p>Preguntas para comprobar que entendiste, ahí mismo, al terminar la clase.</p></div>
+<div class="k"><h3>Repites si hace falta</h3><p>Con menos de 80% vuelves a ver la clase y reintentas con preguntas distintas.</p></div>
+<div class="k"><h3>Desbloqueas lo siguiente</h3><p>Al aprobar se abre la próxima clase. Tu avance queda guardado.</p></div>
+</div></div></section>
+
+<section class="s alt" id="temario"><div class="c">
+<span class="tag">Temario</span>
+<h2>Contenido completo del curso</h2>
+<p class="lede">{{ modules|length }} módulos, {{ n }} clases cada uno, unas {{ hours }} horas en total. Toca un módulo para ver sus clases. Cada módulo se desbloquea al aprobar el anterior.</p>
+{% for m in modules %}<details class="mod2"><summary><span class="n">{{ '%02d'|format(m.n) }}</span><span class="t"><b>{{ m.title }}</b><span>{{ m.summary }}</span></span><span class="m">{{ ico('clock') }}{{ n }} clases · ≈{{ (n * 15 / 60)|round(1)|string|replace('.', ',') }} h</span></summary>
+<ol>{% for t in m.lessons %}<li>{{ t }}</li>{% endfor %}</ol></details>{% endfor %}
+{% if preview %}<div class="try"><div><b>¿Quieres ver cómo se siente una clase?</b><div class="note">Mira gratis el avance de la clase 1, sin registrarte.</div></div><a class="btn" href="/muestra">Ver clase de muestra gratis</a></div>{% endif %}
+</div></section>
+
+<section class="s" id="referidos"><div class="c">
+<div class="ref">
+<div>
+<span class="tag">Programa de referidos</span>
+<h2>Completa el curso y recomiéndalo</h2>
+<p>Quien termina todo el curso desbloquea un código personal de referido. Cuando alguien se suscribe con tu enlace, recibes {{ ref_text }} {{ ref_when }}. Es una forma de recuperar tu inversión y de capitalizarte con algo que ya conoces por dentro.</p>
+<small>Programa de un solo nivel: solo se paga por suscripciones reales, nunca por reclutar ni por comprar. No es un empleo ni un ingreso garantizado; lo que ganes depende de a cuántas personas ayudes a conocer el curso. Consulta las reglas en los <a href="/terminos" style="color:var(--chalk2)">términos</a>.</small>
+</div>
+<ol>
+<li><div><b>Completa el curso</b><br>Aprueba las {{ total }} clases.</div></li>
+<li><div><b>Activa tu código</b><br>Se genera desde tu panel, en un clic.</div></li>
+<li><div><b>Comparte tu enlace</b><br>Con honestidad y sin promesas de ingresos.</div></li>
+<li><div><b>Recibe tu comisión</b><br>Sigue tus resultados y solicita tu pago.</div></li>
+</ol>
+</div></div></section>
+
+<section class="s alt" id="para-quien"><div class="c">
+<span class="tag">¿Es para ti?</span><h2>Para quién es, y para quién no</h2><p class="lede"></p>
+<div class="g2">
+<div class="k"><h3 style="margin-top:0">Es para ti si…</h3><ul class="ck"><li>Quieres entender, no solo copiar fórmulas.</li><li>Prefieres avanzar paso a paso y comprobar que aprendes.</li><li>Te interesa crear ingresos propios de forma ordenada.</li><li>Vas a consultar a profesionales de tu país con mejores preguntas.</li></ul></div>
+<div class="k"><h3 style="margin-top:0">No es para ti si…</h3><ul class="ck no"><li>Buscas hacerte rico rápido o ganancias garantizadas.</li><li>Esperas asesoría personalizada sobre tu caso.</li><li>Quieres esconder dinero o evitar obligaciones legales.</li></ul></div>
+</div></div></section>
+
+<section class="s" id="precio"><div class="c">
+<div style="text-align:center"><span class="tag">Acceso</span><h2>Un solo plan, acceso a todo</h2><p class="lede" style="margin-inline:auto">Sin letra pequeña: suscripción mensual que puedes cancelar cuando quieras.</p></div>
+<div class="price2">
+<div class="amt">{{ price }}</div>
+<ul><li>{{ ico('check') }}{{ total }} clases con instructor virtual y pizarra</li><li>{{ ico('check') }}Exámenes con reintentos ilimitados</li><li>{{ ico('check') }}Progreso guardado y certificados de finalización</li><li>{{ ico('check') }}Programa de referidos al completar el curso</li><li>{{ ico('check') }}Cancelas cuando quieras</li></ul>
+<a class="btn lg" href="{{ cta }}" style="width:100%;text-align:center">{{ cta_label }}</a>
+<p class="note" style="margin:1rem 0 0">Pago seguro procesado por un proveedor externo. No guardamos los datos de tu tarjeta. Revisa los <a href="/terminos">términos</a> y la política de reembolsos.</p>
+</div></div></section>
+
+<section class="s alt" id="preguntas"><div class="c">
+<div class="faq2">
+<div><span class="tag">Preguntas frecuentes</span><h2>Lo que suelen preguntar antes de empezar</h2></div>
+<div>
+<details><summary>¿Necesito conocimientos previos?</summary><p>No. El módulo 1 parte desde cero y cada módulo construye sobre el anterior.</p></details>
+<details><summary>¿Cuánto tiempo necesito?</summary><p>Cada clase dura unos 15 minutos más el examen. Vas a tu ritmo y tu avance se guarda.</p></details>
+<details><summary>¿En qué se diferencia de ver videos sueltos?</summary><p>En la secuencia, la evaluación y la práctica: cada tema se apoya en el anterior, se comprueba con un examen y termina en un entregable aplicable.</p></details>
+<details><summary>¿Qué pasa si no apruebo un examen?</summary><p>Repites la clase y haces el examen otra vez con preguntas distintas. No hay límite de intentos.</p></details>
+<details><summary>¿Sirve en mi país?</summary><p>Los principios son universales. En los temas legales y fiscales cada clase indica qué verificar según tu país, porque las normas cambian.</p></details>
+<details><summary>¿Las clases las da una persona?</summary><p>Las imparte un instructor virtual. El contenido se elabora con apoyo de herramientas digitales, incluida la inteligencia artificial, y puede contener errores: por eso es educativo y debes verificar tu caso con un profesional.</p></details>
+<details><summary>¿Los certificados tienen validez oficial?</summary><p>No. Acreditan que completaste el curso y se verifican con un código, pero no son un título.</p></details>
+<details><summary>¿Me garantizan ganancias?</summary><p>No. Es un curso educativo. Los resultados dependen de tus decisiones y de tu situación.</p></details>
+<details><summary>¿Cómo funciona el programa de referidos?</summary><p>Al completar el curso obtienes un código personal. Si alguien se suscribe con tu enlace, recibes {{ ref_text }} {{ ref_when }}. Solo se paga por ventas reales, nunca por reclutar.</p></details>
+<details><summary>¿Cómo cancelo?</summary><p>Desde el recibo que recibes por correo, en cualquier momento. Conservas el acceso hasta el final del periodo pagado.</p></details>
+</div></div></div></section>
+
+<section class="cta"><h2>Empieza por ordenar tu dinero</h2><p>Es la base de todo lo demás. Da el primer paso hoy.</p>
+<a class="btn inv lg" href="{{ cta }}">{{ cta_label }}</a>{% if preview %} <a class="btn line lg" href="/muestra">Ver clase de muestra gratis</a>{% endif %}</section>
+</div>
+{% endblock %}
+{% block footer %}<footer class="lp ft"><div class="c"><div class="g">
+<div><b style="font-size:1.05rem">Aula de Finanzas</b><p class="note" style="max-width:300px;margin:.6rem 0 0">Formación financiera por niveles, con instructor virtual, pizarra y examen en cada clase.</p></div>
+<div><h4>El curso</h4><a href="/#curso">Qué es</a><a href="/#temario">Temario</a><a href="/#precio">Precio</a><a href="/#preguntas">Preguntas</a></div>
+<div><h4>Cuenta</h4><a href="/registro">Crear cuenta</a><a href="/login">Iniciar sesión</a><a href="/#referidos">Programa de referidos</a></div>
+<div><h4>Legal</h4><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a>{% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}</div>
+</div>
+<div class="legal">Contenido educativo. No constituye asesoría legal, fiscal, contable ni de inversión. Las leyes varían por país: consulta a un profesional con licencia en el tuyo. Los certificados acreditan finalización del curso y no son títulos oficiales. No se garantizan resultados económicos.</div>
+</div></footer>{% endblock %}
