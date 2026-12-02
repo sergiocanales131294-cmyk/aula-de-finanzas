@@ -1,0 +1,12 @@
+__pycache__
+*.pyc
+*.pyo
+.venv
+venv
+.git
+.gitignore
+*.db
+*.sqlite
+app/uploads/*.webp
+app/uploads/*.jpg
+app/uploads/*.png

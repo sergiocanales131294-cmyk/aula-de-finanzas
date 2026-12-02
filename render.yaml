@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: aula-de-finanzas
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: SECRET_KEY
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_APP_SECRET
+        sync: false
+      - key: USDT_TRC20_ADDRESS
+        sync: false
+    disk:
+      name: uploads
+      mountPath: /opt/render/project/src/app/uploads
+      sizeGB: 1

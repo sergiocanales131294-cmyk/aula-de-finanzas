@@ -1,0 +1,46 @@
+INSTALACION PASO A PASO - AULA DE FINANZAS
+============================================
+
+Paso 1: Crea el repo en GitHub
+  - github.com -> New repository -> Nombre: aula-de-finanzas -> Create.
+  - Sube todos los archivos del proyecto.
+
+Paso 2: Conecta Render
+  - render.com -> New + -> Web Service -> conecta GitHub -> elige aula-de-finanzas.
+  - Runtime: Python 3
+  - Build: pip install -r requirements.txt
+  - Start: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+  - Plan: Free.
+
+Paso 3: Variables de entorno (Render -> Environment)
+  Obligatorias:
+    SECRET_KEY       = (openssl rand -hex 32, 64 caracteres)
+    ADMIN_EMAILS     = tu-correo@gmail.com
+  Para vender (uno basta):
+    PAYPAL_CLIENT_ID     = (PayPal developer app)
+    PAYPAL_APP_SECRET    = (PayPal developer app)
+    PAYPAL_MODE          = live
+    USDT_TRC20_ADDRESS   = (Binance USDT TRC20)
+  Recomendadas:
+    APP_URL = https://aula-de-finanzas.onrender.com
+
+Paso 4: Disco persistente (Render -> Disks)
+  Name: uploads
+  Mount Path: /opt/render/project/src/app/uploads
+  Size: 1 GB
+
+Paso 5: Deploy
+  - Save changes. Render construye y despliega.
+  - URL: https://aula-de-finanzas.onrender.com
+
+Paso 6: Primer uso
+  - Visita la URL.
+  - Registrate con el correo de ADMIN_EMAILS -> eres admin.
+  - Entra a /admin/panel para ver el panel de administracion.
+  - Entra a /admin/editor para editar la landing.
+  - Entra a /suscribirse para ver los botones de pago.
+
+Errores comunes:
+  - 'Los pagos no estan activos' -> falta PAYPAL_CLIENT_ID o USDT_TRC20_ADDRESS.
+  - 'No veo panel admin' -> revisa ADMIN_EMAILS y registrarte con ese correo.
+  - 'Enlaces apuntan a localhost' -> configura APP_URL con tu dominio de Render.

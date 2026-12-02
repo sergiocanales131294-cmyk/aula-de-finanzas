@@ -1,0 +1,61 @@
+AULA DE FINANZAS - DESPLIEGUE EN RENDER
+=========================================
+
+1. SUBE EL REPO A GITHUB
+   - Crea un repo nuevo en github.com llamado aula-de-finanzas
+   - Sube todos los archivos (codigo, templates, static, content, etc.)
+
+2. EN RENDER
+   - Entra en render.com -> New + -> Web Service
+   - Conecta tu cuenta de GitHub y elige el repo aula-de-finanzas
+   - Runtime: Python 3
+   - Build Command: pip install -r requirements.txt
+   - Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+   - Plan: Free
+
+3. VARIABLES DE ENTORNO (Render -> Environment)
+   OBLIGATORIAS:
+     SECRET_KEY        = (cadena aleatoria de 32+ caracteres, usa openssl rand -hex 32)
+     ADMIN_EMAILS      = tu-correo@gmail.com
+
+   PARA VENDER (uno de los dos):
+     PAYPAL_CLIENT_ID  = (de developer.paypal.com)
+     PAYPAL_APP_SECRET = (de developer.paypal.com)
+     PAYPAL_MODE       = live
+
+     o
+
+     USDT_TRC20_ADDRESS = (tu direccion USDT TRC20 de Binance)
+     USDT_NETWORK_LABEL = TRC20 (Tron)
+
+   OPCIONALES (ya tienen defaults, personalizalos cuando quieras):
+     CONTACT_EMAIL, BUSINESS_NAME, BUSINESS_COUNTRY,
+     BUSINESS_ADDRESS, GOVERNING_LAW, REFUND_POLICY
+
+   RECOMENDADAS:
+     APP_URL = https://aula-de-finanzas.onrender.com
+
+4. VOLUMEN PERSISTENTE (Render -> Disks)
+   - Crea un disco de 1GB montado en /opt/render/project/src/app/uploads
+   - Esto guarda los anuncios subidos por el admin y uploads varios.
+
+5. DESPLIEGA
+   - Render hace deploy automatico al conectar el repo.
+   - URL final: https://aula-de-finanzas.onrender.com
+   - Registrate con el correo de ADMIN_EMAILS -> entras como admin.
+
+6. VERIFICA
+   - Entra a /suscribirse: debes ver los botones de PayPal y/o USDT.
+   - Entra a /admin/panel: panel de administracion.
+   - Entra a /admin/editor: editor visual de la landing.
+   - Entra a /admin/anuncios: subir imagenes de publicidad.
+
+NO NECESITAS:
+   - Subir manualmente las fuentes TTF (el codigo las busca del sistema).
+   - Subir manualmente los PNG de anuncios (se generan placeholders al arranque,
+     puedes reemplazarlos desde /admin/anuncios).
+
+PROBLEMAS FRECUENTES:
+   - Si los enlaces de referido apuntan a localhost:8000 -> configura APP_URL.
+   - Si no ves el panel admin -> revisa ADMIN_EMAILS y registra con ese correo.
+   - Si el alumno no puede pagar -> falta PAYPAL_CLIENT_ID o USDT_TRC20_ADDRESS.
