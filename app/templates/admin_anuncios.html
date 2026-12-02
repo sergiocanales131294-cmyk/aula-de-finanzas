@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% block title %}Anuncios publicitarios{% endblock %}
+{% block body %}
+<h1>Anuncios publicitarios</h1>
+<p class="note">Estas imágenes aparecen en <a href="/referidos/herramientas">Herramientas de referidos</a>. Cada referido descarga una versión con su código y enlace estampados automáticamente. Sube tus propias imágenes (JPG, PNG o WEBP, máximo 8 MB); se guardan en el disco persistente y no se pierden al redesplegar.</p>
+
+{% if request.query_params.get('subido') %}<div class="ok">Anuncio subido correctamente. Ya aparece en Herramientas.</div>{% endif %}
+{% if request.query_params.get('borrado') %}<div class="ok">Anuncio eliminado.</div>{% endif %}
+
+<div class="card">
+<h2 style="margin-top:0">Subir nuevo anuncio</h2>
+<form method="post" action="/admin/anuncios/subir" enctype="multipart/form-data">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:end">
+<div><label>Nombre (opcional, sin espacios)</label><input type="text" name="label" placeholder="promo_verano" pattern="[a-zA-Z0-9_]{0,24}" style="width:100%;padding:.6rem;border:1px solid var(--line);border-radius:8px"></div>
+<div><label>Imagen</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required style="width:100%"></div>
+</div>
+<button class="btn" type="submit" style="margin-top:.8rem">Subir anuncio</button>
+</form>
+<p class="note" style="margin-top:.6rem">Recomendado: imágenes verticales (1080×1350) o cuadradas (1080×1080) para redes sociales. Si no pones nombre, se genera uno automático.</p>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">Anuncios actuales ({{ images|length }})</h2>
+{% if images %}
+<div class="gallery">
+{% for im in images %}
+<div class="adcard">
+<img src="/referidos/imagen/{{ im.name }}.png" alt="Anuncio {{ im.name }}" loading="lazy">
+<div class="admeta">
+<span class="note">{{ im.name }}{% if not im.editable %} · del sistema{% endif %}</span>
+{% if im.editable %}
+<form method="post" action="/admin/anuncios/{{ im.name }}/borrar" style="display:inline" onsubmit="return confirm('¿Eliminar este anuncio?')">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<button class="btn ghost" type="submit" style="color:var(--bad);border-color:var(--bad)">Borrar</button>
+</form>
+{% else %}<span class="note">(no se puede borrar)</span>{% endif %}
+</div>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<p class="note">No hay anuncios. Sube la primera imagen arriba.</p>
+{% endif %}
+</div>
+
+<p><a class="btn ghost" href="/admin/panel">← Volver al panel</a> <a class="btn ghost" href="/referidos/herramientas" target="_blank">Ver como referido</a></p>
+
+<style>
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.adcard{border:1px solid var(--line);border-radius:12px;padding:.7rem;background:var(--panel)}
+.adcard img{width:100%;height:auto;border-radius:8px;display:block;background:var(--line)}
+.admeta{display:flex;align-items:center;justify-content:space-between;margin-top:.6rem;gap:.5rem;flex-wrap:wrap}
+.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent);color:color-mix(in srgb,var(--ok) 80%,#000);padding:.8rem 1rem;border-radius:10px;margin:.6rem 0}
+</style>
+{% endblock %}

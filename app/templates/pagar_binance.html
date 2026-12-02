@@ -1,0 +1,70 @@
+{% extends "base.html" %}{% block title %}Pago con USDT{% endblock %}{% block body %}
+<h1>Pago con USDT (Binance)</h1>
+{% if row["status"] == "aprobada" %}
+<div class="ok">¡Pago verificado y acceso activado! <a href="{% if row["kind"] == 'alumni' %}/referidos{% else %}/curso{% endif %}">Continuar →</a></div>
+{% elif row["status"] == "rechazada" %}
+<div class="err">Este pago fue rechazado. Si crees que es un error, escríbenos al correo de soporte indicando el código <b>{{ row["reference"] }}</b>.</div>
+{% elif row["external_id"] %}
+<div class="ok">Recibimos tu hash de transacción. Queda en verificación. Te avisaremos al correo en cuanto se active tu acceso.</div>
+{% else %}
+<div class="card">
+<p>Paga exactamente <b>{{ amt_usd }} USDT</b> desde tu app de Binance (retiro · cripto · USDT) a la siguiente dirección y pega luego el hash de la transacción.</p>
+
+<div class="qr-wrap"><img src="/pagar/binance/qr/{{ row["reference"] }}.png" alt="QR USDT" width="200" height="200"></div>
+
+<div class="addr-box">
+<div class="note">Dirección USDT · red {{ usdt_network }}</div>
+<div class="addr" id="usdt-addr">{{ usdt_address }}</div>
+<button type="button" class="btn ghost" onclick="navigator.clipboard.writeText(document.getElementById('usdt-addr').innerText).then(()=>{this.textContent='Copiado ✓';setTimeout(()=>this.textContent='Copiar dirección',1500)})">Copiar dirección</button>
+</div>
+
+<div class="meta-grid">
+<div><div class="note">Monto exacto</div><div class="big">{{ amt_usd }} USDT</div></div>
+<div><div class="note">Red</div><div class="big">{{ usdt_network }}</div></div>
+<div><div class="note">Tu código de orden</div><div class="big">{{ row["reference"] }}</div></div>
+</div>
+
+<div class="warn">
+<b>Importante:</b> envía USDT por la red <b>{{ usdt_network }}</b> únicamente. Si eliges otra red puedes perder los fondos.
+No envíes otro cripto: solo USDT. Guarda el recibo de Binance; lo necesitarás si hay alguna duda.
+</div>
+
+<h3 style="margin-top:1.2rem">Confirma tu pago</h3>
+<p class="note">Tras enviar los USDT en Binance, abre la transacción y copia el <b>hash / TXID</b> (cadena larga de letras y números). Pégalo aquí:</p>
+<form id="tx-form" onsubmit="return enviarTx(event)">
+<input type="text" id="txid" placeholder="Hash de la transacción (TXID)" autocomplete="off" style="width:100%;max-width:520px;padding:.7rem;border:1px solid var(--line);border-radius:8px;font-family:monospace">
+<div style="margin-top:.6rem"><button class="btn" type="submit">Enviar confirmación</button></div>
+<div id="tx-msg" style="margin-top:.6rem"></div>
+</form>
+</div>
+{% endif %}
+
+<p class="note"><a href="/suscribirse">← Volver a los métodos de pago</a></p>
+
+<style>
+.qr-wrap{display:flex;justify-content:center;margin:.4rem 0 1rem}
+.qr-wrap img{border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.addr-box{text-align:center;margin:1rem 0}
+.addr{font-family:monospace;font-size:.95rem;word-break:break-all;background:var(--bg,#f6f6f6);border:1px dashed var(--line);padding:.6rem;border-radius:8px;margin:.4rem auto;max-width:520px}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin:1rem 0;text-align:center}
+.meta-grid .big{font-weight:700;font-size:1.05rem;word-break:break-all}
+.warn{background:color-mix(in srgb,#f0a500 12%,transparent);border:1px solid color-mix(in srgb,#f0a500 40%,transparent);color:#8a5a00;padding:.8rem 1rem;border-radius:10px;margin:1rem 0}
+.ok{background:color-mix(in srgb,var(--ok,seagreen) 14%,transparent);border:1px solid color-mix(in srgb,var(--ok,seagreen) 40%,transparent);color:color-mix(in srgb,var(--ok,seagreen) 80%,#000);padding:.8rem 1rem;border-radius:10px;margin:.6rem 0}
+</style>
+<script>
+async function enviarTx(e){
+  e.preventDefault();
+  const txid=document.getElementById('txid').value.trim();
+  const msg=document.getElementById('tx-msg');
+  msg.textContent=''; msg.style.color='';
+  if(txid.length<8){msg.textContent='Pega el hash completo de la transacción.';msg.style.color='var(--bad,#c33)';return false;}
+  try{
+    const r=await fetch('/pagar/binance/{{ row["reference"] }}/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({txid:txid})});
+    const d=await r.json();
+    if(d.ok){window.location.href=d.redirect;}
+    else{msg.textContent=d.detail||'No se pudo enviar.';msg.style.color='var(--bad,#c33)';}
+  }catch(err){msg.textContent='Error de red. Intenta de nuevo.';msg.style.color='var(--bad,#c33)';}
+  return false;
+}
+</script>
+{% endblock %}

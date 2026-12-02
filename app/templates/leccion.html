@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}{{ lesson.title }}{% endblock %}{% block body %}
+{% if preview %}<p class="note"><a href="/">← Volver al inicio</a> · Clase de muestra gratuita</p>{% else %}<p class="note"><a href="/curso">← Mi curso</a> · Módulo {{ m }}: {{ mod.title }} · Clase {{ l }}</p>{% endif %}
+<div class="lhead"><div><h1>{{ lesson.title }}</h1><p class="note" style="margin:0">Objetivo: {{ lesson.objective }}</p></div>
+<div class="chips">{% if preview %}<span>Avance gratuito</span><span>4 pasos</span>{% else %}<span>⏱ {{ ((lesson.steps|map(attribute='say')|join(' ')).split()|length / 145)|round|int }} min</span><span>{{ lesson.steps|length }} pasos</span>{% endif %}</div></div>
+<div id="lesson" data-m="{{ m }}" data-l="{{ l }}" data-preview="{{ 1 if preview else 0 }}">
+{% if lesson.video_url %}
+<video id="vid" controls preload="metadata" style="width:100%;border-radius:10px;background:#000;margin-top:1rem" src="{{ lesson.video_url }}"></video>
+<p class="note" id="status"></p>
+{% else %}
+<div class="lgrid">
+<div class="lmain">
+<div id="resume" class="banner hide"></div>
+<div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+<div class="stage2">
+<div class="avatar" id="avatar" aria-hidden="true">{% include "_avatar.html" %}<div class="note" style="text-align:center">Instructor virtual</div></div>
+<div class="board" id="board" aria-live="polite"><div class="big">Clase {{ l }}</div><div>{{ lesson.title }}</div></div>
+</div>
+<div class="cap" id="cap" aria-live="polite">Pulsa «Iniciar clase» para comenzar.</div>
+<div class="tool">
+<button class="btn ghost" id="prevBtn" disabled title="Paso anterior">⏮ Anterior</button>
+<button class="btn" id="mainBtn">▶ Iniciar clase</button>
+<button class="btn ghost" id="nextBtn" disabled title="Siguiente paso">Siguiente ⏭</button>
+<button class="btn ghost" id="repBtn" disabled title="Repetir la frase actual">↺ Repetir frase</button>
+<span class="sp"></span>
+<select id="voiceSel" aria-label="Voz"></select>
+<select id="rateSel" aria-label="Velocidad"><option value="0.85">Lenta</option><option value="0.95" selected>Normal</option><option value="1.1">Rápida</option></select>
+</div>
+<p class="note" id="status" style="margin:.6rem 0 0"></p>
+<details class="trans"><summary>Ver el texto de este paso</summary><div id="tbody"></div></details>
+</div>
+<aside class="idx card"><h3>Contenido de la clase</h3><ol id="idx"></ol></aside>
+</div>
+{% endif %}
+<div class="card hide" id="quiz" style="margin-top:1rem"></div></div>
+<script type="application/json" id="steps">{{ lesson.steps|tojson }}</script>
+<script type="application/json" id="pos">{{ pos|tojson }}</script>
+<script src="/static/lesson.js?v={{ asset_v }}"></script>{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% block title %}Suscripción{% endblock %}{% block body %}
+<h1>Paso 2 de 2: activa tu acceso</h1>
+{% if not payments_ready %}
+<div class="card" style="border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--panel))">
+<b style="color:var(--bad)">Los pagos todavía no están activos.</b>
+<p style="margin:.5rem 0">El alumno <b>no puede pagar todavía</b> porque falta configurar al menos un método de pago en Render → Environment. El administrador debe completarlo (es de 2 minutos):</p>
+<ul class="ck no" style="margin:0 0 .6rem">
+<li><code>PAYPAL_CLIENT_ID</code> + <code>PAYPAL_APP_SECRET</code> (PayPal — tarjeta de débito y saldo PayPal)</li>
+<li><code>USDT_TRC20_ADDRESS</code> (Binance — red TRC20 / USDT)</li>
+</ul>
+<p class="note" style="margin:.4rem 0 0">Con configurar <b>uno</b> de los dos ya puedes vender. Cuando esté listo, aparecerán aquí los botones de PayPal y Binance. Si eres el administrador, revisa la <a href="/static/GUIA_CONFIGURACION.md" target="_blank">guía</a>{% if contact %} o escribe a <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}.</p>
+</div>
+{% endif %}
+{% if enviado %}<div class="ok">Recibimos tu confirmación de pago USDT. El acceso se activa cuando un administrador verifique la transacción en la blockchain (normalmente en menos de 24 h). Te avisaremos al correo.</div>{% endif %}
+
+{% if completed %}
+<div class="card" style="border:2px solid var(--acc)">
+<b>Ya completaste el curso.</b> Para reactivar tu acceso a las clases y al menú de referidos elige un método:
+<div class="pay-block">
+<h3 style="margin:.6rem 0 .2rem">Renovación alumni · {{ alumni_price }}</h3>
+<p class="note" style="margin:.2rem 0 .6rem">Cuota mensual de mantenimiento. Reactiva todas las clases y el panel de referidos.</p>
+{% if payments_ready %}<div class="pay-methods">
+{% if paypal_ready %}<div class="pay-method"><div class="pay-label"><b>PayPal</b><span class="note">tarjeta de débito o saldo PayPal</span></div><div id="paypal-alumni"></div></div>{% endif %}
+{% if binance_ready %}<div class="pay-method"><div class="pay-label"><b>Binance · USDT</b><span class="note">red {{ usdt_network }}</span></div><form method="post" action="/pagar/binance/crear"><input type="hidden" name="kind" value="alumni"><button class="btn ghost" type="submit">Pagar con USDT · {{ alumni_usd }} USDT</button></form></div>{% endif %}
+</div>{% endif %}
+</div>
+<div class="pay-block">
+<h3 style="margin:.6rem 0 .2rem">Suscripción completa · {{ price }}</h3>
+<p class="note" style="margin:.2rem 0 .6rem">Mismo acceso, pensada para quienes aún no terminan el curso.</p>
+{% if payments_ready %}<div class="pay-methods">
+{% if paypal_ready %}<div class="pay-method"><div id="paypal-sub"></div></div>{% endif %}
+{% if binance_ready %}<div class="pay-method"><form method="post" action="/pagar/binance/crear"><input type="hidden" name="kind" value="subscription"><button class="btn ghost" type="submit">Pagar con USDT · {{ sub_usd }} USDT</button></form></div>{% endif %}
+</div>{% endif %}
+</div>
+{% if dev %}<p class="note" style="margin-top:.8rem">[DEV] <a href="/dev/alumni">Activar alumni sin pagar</a> · <a href="/dev/activar">Activar suscripción sin pagar</a></p>{% endif %}
+</div>
+{% else %}
+<div class="card"><b>Suscripción mensual: {{ price }}</b>
+<p>Acceso a todo el contenido publicado de los {{ modules|length }} módulos ({{ modules|length * n }} clases), exámenes, seguimiento de progreso y certificados de finalización. Cada pago te da 30 días de acceso; renuevas mes a mes cuando quieras.</p>
+{% if payments_ready %}<div class="pay-methods">
+{% if paypal_ready %}<div class="pay-method"><div class="pay-label"><b>PayPal</b><span class="note">tarjeta de débito o saldo PayPal</span></div><div id="paypal-sub"></div></div>{% endif %}
+{% if binance_ready %}<div class="pay-method"><div class="pay-label"><b>Binance · USDT</b><span class="note">red {{ usdt_network }}</span></div><form method="post" action="/pagar/binance/crear"><input type="hidden" name="kind" value="subscription"><button class="btn ghost" type="submit">Pagar con USDT · {{ sub_usd }} USDT</button></form><p class="note" style="margin-top:.5rem">Pagas {{ sub_usd }} USDT desde tu app de Binance y nos envías el hash (TXID). Un administrador lo verifica y activa tu acceso.</p></div>{% endif %}
+</div>{% endif %}
+<p class="note">El pago con PayPal se procesa en su página segura. No guardamos datos de tu tarjeta.</p>
+{% if dev %}<p><a href="/dev/activar">[DEV] Activar sin pagar</a></p>{% endif %}</div>
+{% endif %}
+<p class="note">¿Ya pagaste y no ves el acceso? Con PayPal es inmediato; con USDT espera la verificación. Luego <a href="/curso">actualiza aquí</a>.</p>
+{% for m in modules %}<div class="card mod locked"><div class="n">{{ m.n }}</div><div><b>{{ m.title }}</b><br><span class="note">{{ n }} clases</span></div><div class="lk">🔒</div></div>{% endfor %}
+
+<style>
+.pay-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin:.6rem 0}
+.pay-method{border:1px solid var(--line);border-radius:12px;padding:.9rem;background:var(--card,#fff)}
+.pay-label{display:flex;flex-direction:column;gap:.1rem;margin-bottom:.5rem}
+.pay-block{margin-top:1rem;padding-top:1rem;border-top:1px dashed var(--line)}
+.pay-block:first-of-type{border-top:0;padding-top:0;margin-top:.4rem}
+.ok{background:color-mix(in srgb,var(--ok,seagreen) 14%,transparent);border:1px solid color-mix(in srgb,var(--ok,seagreen) 40%,transparent);color:color-mix(in srgb,var(--ok,seagreen) 80%,#000);padding:.8rem 1rem;border-radius:10px;margin:.6rem 0}
+</style>
+
+{% if paypal_ready %}
+<script src="https://www.paypal.com/sdk/js?client-id={{ paypal_cid }}&currency=USD&intent=capture&disable-funding=credit" data-partner-attribution-id="AulaFinanzas"></script>
+<script>
+function renderPaypal(containerId, kind){
+  if(!window.paypal || !document.getElementById(containerId)) return;
+  paypal.Buttons({
+    style:{layout:'vertical',shape:'rect',label:'pay',height:40,color:'gold'},
+    createOrder:async function(){
+      const r=await fetch('/api/paypal/orden',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind})});
+      const d=await r.json(); if(!r.ok) throw new Error(d.detail||'No se pudo iniciar el pago');
+      return d.orderID;
+    },
+    onApprove:async function(data){
+      const r=await fetch('/api/paypal/capturar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderID:data.orderID,kind:kind})});
+      const d=await r.json();
+      if(d.ok){window.location.href=d.redirect;}else{alert(d.detail||'No se pudo confirmar el pago');}
+    },
+    onError:function(err){alert('Error en PayPal: '+(err&&err.message?err.message:'intenta de nuevo'));}
+  }).render('#'+containerId);
+}
+{% if completed %}renderPaypal('paypal-alumni','alumni');renderPaypal('paypal-sub','subscription');
+{% else %}renderPaypal('paypal-sub','subscription');{% endif %}
+</script>
+{% endif %}
+{% endblock %}
